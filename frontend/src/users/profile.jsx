@@ -152,7 +152,6 @@ export default function Profile() {
         });
       }
     } catch {
-      // Игнорируем ошибку сети при выходе и чистим токены
     } finally {
       clearAuthAndRedirect();
     }
@@ -171,8 +170,7 @@ export default function Profile() {
             <button
                 type="button"
                 className="btn btn--primary btn--sm"
-                disabled
-                title="Coming soon"
+                onClick={() => navigate("/coins")}
             >
               Top 100 Coins
             </button>
