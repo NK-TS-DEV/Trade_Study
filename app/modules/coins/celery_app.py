@@ -13,11 +13,13 @@ celery_app = Celery(
 celery_app.conf.update(
     timezone="UTC",
     enable_utc=True,
+    task_ignore_result=True,
     beat_schedule={
         "sync-top-coins-every-minute": {
             "task": "app.modules.coins.tasks.sync_top_coins_task",
-            "schedule": crontab(minute="*"),
+            "schedule": crontab(minute="*/5"),
             "kwargs": {"limit": 100, "convert": "USD"},
+            "options": {"expires": 240},
         },
     },
 )
