@@ -151,3 +151,16 @@ python -m pytest
 ```
 
 A different test database URL can be set via `TEST_DATABASE_URL`.
+
+
+## Running Celery (syncing coins from CoinMarketCap)
+
+Requires a running Redis (`REDIS_URL` in `.env`).
+
+```bash
+# worker
+celery -A app.modules.coins.celery_app:celery_app worker --loglevel=info
+
+# beat (schedule: sync every 5 minutes)
+celery -A app.modules.coins.celery_app:celery_app beat --loglevel=info
+```
