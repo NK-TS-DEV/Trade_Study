@@ -24,7 +24,6 @@ export function formatPrice(value) {
   }).format(n);
 }
 
-// $916.8B
 export function formatCompact(value) {
   const n = toNumber(value);
   if (n === null) return "—";
@@ -36,16 +35,6 @@ export function formatCompact(value) {
   }).format(n);
 }
 
-// $916,812,345,678
-export function formatFull(value) {
-  const n = toNumber(value);
-  if (n === null) return "—";
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(n);
-}
 
 export function formatChange(value) {
   const n = toNumber(value);
@@ -58,9 +47,3 @@ export function formatChange(value) {
   };
 }
 
-export function formatDateTime(value) {
-  if (!value) return "—";
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleString("uk-UA", { dateStyle: "medium", timeStyle: "medium" });
-}

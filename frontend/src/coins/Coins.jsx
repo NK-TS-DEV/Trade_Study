@@ -5,8 +5,7 @@ import {
   formatChange,
   formatCompact,
   formatPrice,
-  toNumber,
-} from "./format.jsx";
+} from "./format.js";
 
 export default function Coins() {
   const navigate = useNavigate();
@@ -51,13 +50,7 @@ export default function Coins() {
           throw new Error(formatApiError(data.detail, "Failed to load coins"));
         }
 
-        // Підтримуємо і масив, і обгортку {items: [...]} / {coins: [...]}
-        const list = Array.isArray(data) ? data : data.items || data.coins || [];
-
-        const sorted = [...list].sort(
-          (a, b) => (toNumber(b.market_cap) ?? -1) - (toNumber(a.market_cap) ?? -1)
-        );
-        setCoins(sorted);
+        setCoins(data);
         setLoading(false);
       } catch (err) {
         if (err.name === "AbortError") return;
@@ -83,9 +76,6 @@ export default function Coins() {
         coin.symbol.toLowerCase().includes(q) || coin.name.toLowerCase().includes(q)
     );
   }, [coins, query]);
-
-  const openCoin = (coin) =>
-    navigate(`/coins/${encodeURIComponent(coin.symbol)}`, { state: { coin } });
 
   return (
     <div className="page-container--wide">
@@ -143,13 +133,7 @@ export default function Coins() {
                   {rows.map(({ coin, rank }) => {
                     const change = formatChange(coin.percent_change_24h);
                     return (
-                      <tr
-                        key={coin.symbol}
-                        className="coins-row"
-                        tabIndex={0}
-                        onClick={() => openCoin(coin)}
-                        onKeyDown={(e) => e.key === "Enter" && openCoin(coin)}
-                      >
+                      <tr key={coin.cmc_id}>
                         <td className="mono">{rank}</td>
                         <td className="mono">
                           <strong>{coin.symbol}</strong>

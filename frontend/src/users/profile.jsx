@@ -1,14 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { formatApiError } from "../coins/format.js";
 
-function formatApiError(detail, fallback) {
-  if (!detail) return fallback;
-  if (typeof detail === "string") return detail;
-  if (Array.isArray(detail)) {
-    return detail.map((item) => item.msg || JSON.stringify(item)).join("; ");
-  }
-  return JSON.stringify(detail);
-}
 
 export default function Profile() {
   const navigate = useNavigate();
