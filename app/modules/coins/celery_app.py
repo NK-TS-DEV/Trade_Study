@@ -15,7 +15,7 @@ celery_app.conf.update(
     enable_utc=True,
     task_ignore_result=True,
     beat_schedule={
-        "sync-top-coins-every-minute": {
+        "sync-top-coins": {
             "task": "app.modules.coins.tasks.sync_top_coins_task",
             "schedule": crontab(minute="*/5"),
             "kwargs": {"limit": 100, "convert": "USD"},
