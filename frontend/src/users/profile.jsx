@@ -1,14 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { formatApiError } from "../coins/format.js";
 
-function formatApiError(detail, fallback) {
-  if (!detail) return fallback;
-  if (typeof detail === "string") return detail;
-  if (Array.isArray(detail)) {
-    return detail.map((item) => item.msg || JSON.stringify(item)).join("; ");
-  }
-  return JSON.stringify(detail);
-}
 
 export default function Profile() {
   const navigate = useNavigate();
@@ -152,7 +145,6 @@ export default function Profile() {
         });
       }
     } catch {
-      // Игнорируем ошибку сети при выходе и чистим токены
     } finally {
       clearAuthAndRedirect();
     }
@@ -171,8 +163,7 @@ export default function Profile() {
             <button
                 type="button"
                 className="btn btn--primary btn--sm"
-                disabled
-                title="Coming soon"
+                onClick={() => navigate("/coins")}
             >
               Top 100 Coins
             </button>
