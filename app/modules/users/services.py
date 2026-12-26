@@ -151,7 +151,9 @@ class UserService:
 
     async def verify_user_email(self, token: str) -> dict[str, str]:
         try:
-            payload = jwt.decode(token, settings.SECRET_KEY.get_secret_value(), algorithms=[settings.ALGORITHM])
+            payload = jwt.decode(
+                token, settings.SECRET_KEY.get_secret_value(), algorithms=[settings.ALGORITHM]
+            )
             if payload.get("type") != "email_verify":
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,

@@ -20,7 +20,6 @@ the project is being built step by step.
 
 - Atomic coin sync (upsert by `cmc_id`) and Celery tuning
 - `/coins` page on the frontend
-- Secrets via `SecretStr`, config cleanup
 - Binance API, technical strategies (RSI, MACD), price alerts
 - Notifications over WebSockets + Redis Pub/Sub
 - Crypto news (CryptoPanic) and AI advice (OpenAI / Gemini)
@@ -96,7 +95,7 @@ pip install -r requirements.txt -r requirements-dev.txt
 [ -f .env ] || cp .env.example .env    # copies only if .env doesn't exist yet
 ```
 
-Fill in the secrets in `.env`: `SECRET_KEY`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `COIN_MARKET_CAP`
+Fill in the secrets in `.env`: `SECRET_KEY`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `CMC_API_KEY`
 (where to get them is described in the comments in `.env.example`).
 
 ```bash
