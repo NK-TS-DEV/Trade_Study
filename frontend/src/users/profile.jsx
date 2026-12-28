@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { formatApiError } from "../coins/format.js";
-
+import { apiFetch, logoutAndRedirect } from "../api.js";
 
 export default function Profile() {
   const navigate = useNavigate();
-  const API_URL = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 
   const [user, setUser] = useState(null);
   const [loadingUser, setLoadingUser] = useState(true);
@@ -20,19 +18,7 @@ export default function Profile() {
   const [pwMessage, setPwMessage] = useState(null);
   const [pwError, setPwError] = useState(null);
 
-  const clearAuthAndRedirect = () => {
-    localStorage.removeItem("access_token");
-    localStorage.removeItem("refresh_token");
-    navigate("/login", { replace: true });
-  };
-
   useEffect(() => {
-    const token = localStorage.getItem("access_token");
-    if (!token) {
-      navigate("/login", { replace: true });
-      return;
-    }
-
     let cancelled = false;
 
     async function fetchMe() {
@@ -40,22 +26,9 @@ export default function Profile() {
       setPageError(null);
 
       try {
-        const response = await fetch(`${API_URL}/api/v1/users/me`, {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+        const data = await apiFetch("/api/v1/users/me", {
+          errorMessage: "Failed to load profile",
         });
-
-        if (response.status === 401) {
-          if (!cancelled) clearAuthAndRedirect();
-          return;
-        }
-
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(formatApiError(data.detail, "Failed to load profile"));
-        }
 
         if (!cancelled) {
           setUser(data);
@@ -76,7 +49,7 @@ export default function Profile() {
     return () => {
       cancelled = true;
     };
-  }, [API_URL, navigate]);
+  }, []);
 
   const handlePasswordChange = (e) => {
     setPasswordForm({ ...passwordForm, [e.target.name]: e.target.value });
@@ -92,35 +65,19 @@ export default function Profile() {
       return;
     }
 
-    const token = localStorage.getItem("access_token");
-    if (!token) {
-      clearAuthAndRedirect();
-      return;
-    }
-
     setChangingPassword(true);
 
     try {
-      const response = await fetch(`${API_URL}/api/v1/auth/change-password`, {
+      const data = await apiFetch("/api/v1/auth/change-password", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(passwordForm),
+        errorMessage: "Failed to change password",
       });
 
-      if (response.status === 401) {
-        clearAuthAndRedirect();
-        return;
-      }
-
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(formatApiError(data.detail, "Failed to change password"));
-      }
-
-      setPwMessage(data.detail || "Password successfully changed");
+      setPwMessage(data?.detail || "Password successfully changed");
       setPasswordForm({
         old_password: "",
         new_password: "",
@@ -134,19 +91,13 @@ export default function Profile() {
   };
 
   const handleLogout = async () => {
-    const token = localStorage.getItem("access_token");
     try {
-      if (token) {
-        await fetch(`${API_URL}/api/v1/auth/logout`, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-      }
+      await apiFetch("/api/v1/auth/logout", {
+        method: "POST",
+      });
     } catch {
     } finally {
-      clearAuthAndRedirect();
+      logoutAndRedirect();
     }
   };
 
