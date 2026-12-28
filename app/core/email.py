@@ -1,15 +1,11 @@
-import logging
-
 from fastapi_mail import ConnectionConfig, FastMail, MessageSchema, MessageType
 from pydantic import EmailStr
 
 from app.core.config import settings
 
-logger = logging.getLogger(__name__)
-
 conf = ConnectionConfig(
     MAIL_USERNAME=settings.MAIL_USERNAME,
-    MAIL_PASSWORD=settings.MAIL_PASSWORD,
+    MAIL_PASSWORD=settings.MAIL_PASSWORD.get_secret_value(),
     MAIL_FROM=settings.MAIL_FROM,
     MAIL_PORT=settings.MAIL_PORT,
     MAIL_SERVER=settings.MAIL_SERVER,
@@ -22,8 +18,7 @@ conf = ConnectionConfig(
 
 
 async def send_verification_email(email: EmailStr, token: str) -> None:
-    frontend_url = "http://localhost:5173/verify"
-    link = f"{frontend_url}?token={token}"
+    link = f"{settings.FRONTEND_URL}/verify?token={token}"
 
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eaeaea; border-radius: 8px;">

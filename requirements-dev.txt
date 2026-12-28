@@ -5,7 +5,6 @@ ruff>=0.3.0
 
 # Type Checking
 mypy>=1.9.0
-types-passlib>=1.7.7.20240106
 
 # Testing
 pytest>=8.1.0

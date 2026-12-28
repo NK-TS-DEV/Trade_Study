@@ -5,8 +5,8 @@ from app.core.config import settings
 
 celery_app = Celery(
     "trade_and_study",
-    broker=settings.REDIS_URL,
-    backend=settings.REDIS_URL,
+    broker=settings.REDIS_URL.get_secret_value(),
+    backend=settings.REDIS_URL.get_secret_value(),
     include=["app.modules.coins.tasks"],
 )
 
