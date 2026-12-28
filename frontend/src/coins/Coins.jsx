@@ -1,65 +1,36 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
-  formatApiError,
   formatChange,
   formatCompact,
   formatPrice,
 } from "./format.js";
+import { apiFetch } from "../api.js";
 
 export default function Coins() {
-  const navigate = useNavigate();
-  const API_URL = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
-
   const [coins, setCoins] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [query, setQuery] = useState("");
 
-  const clearAuthAndRedirect = useCallback(() => {
-    localStorage.removeItem("access_token");
-    localStorage.removeItem("refresh_token");
-    navigate("/login", { replace: true });
-  }, [navigate]);
+  const loadCoins = useCallback(async (signal) => {
+    setLoading(true);
+    setError(null);
 
-  const loadCoins = useCallback(
-    async (signal) => {
-      const token = localStorage.getItem("access_token");
-      if (!token) {
-        navigate("/login", { replace: true });
-        return;
-      }
+    try {
+      const data = await apiFetch("/api/v1/coins", {
+        signal,
+        errorMessage: "Failed to load coins",
+      });
 
-      setLoading(true);
-      setError(null);
-
-      try {
-        const response = await fetch(`${API_URL}/api/v1/coins`, {
-          method: "GET",
-          headers: { Authorization: `Bearer ${token}` },
-          signal,
-        });
-
-        if (response.status === 401) {
-          clearAuthAndRedirect();
-          return;
-        }
-
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(formatApiError(data.detail, "Failed to load coins"));
-        }
-
-        setCoins(data);
-        setLoading(false);
-      } catch (err) {
-        if (err.name === "AbortError") return;
-        setError(err.message || "Failed to load coins");
-        setLoading(false);
-      }
-    },
-    [API_URL, navigate, clearAuthAndRedirect]
-  );
+      setCoins(data);
+      setLoading(false);
+    } catch (err) {
+      if (err.name === "AbortError") return;
+      setError(err.message || "Failed to load coins");
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
